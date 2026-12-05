@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Che sito uso? (generale)</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1d29;--mu:#6b7080;--ac:#4f46e5;--ac2:#eef0ff;--bd:#e3e5ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14151c;--card:#1d1f2a;--tx:#eceef6;--mu:#9a9fb2;--ac:#8b85ff;--ac2:#2a2c45;--bd:#2c2f3f}}
+*{box-sizing:border-box}html{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 12px}
+#q{width:100%;padding:14px;font-size:17px;border:2px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);outline:none}
+#q:focus{border-color:var(--ac)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:6px 12px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin:8px 0;display:flex;gap:10px;align-items:center}
+.card .b{flex:1;min-width:0}
+.card a{color:var(--ac);font-weight:600;font-size:17px;text-decoration:none}
+.d{color:var(--mu);font-size:14px;margin-top:2px}
+.t{display:inline-block;background:var(--ac2);color:var(--ac);border-radius:6px;font-size:11px;padding:1px 6px;margin:4px 4px 0 0}
+.x{border:0;background:none;color:#d33;font-size:20px;cursor:pointer;display:none}
+.man .x{display:block}
+.mu{color:var(--mu);font-size:14px;text-align:center;margin:16px 0}
+details{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;margin:14px 0}
+summary{font-weight:600;cursor:pointer}
+details input,details select{width:100%;margin-top:8px;padding:10px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+button.p{margin-top:10px;width:100%;padding:11px;font-size:16px;border:0;border-radius:10px;background:var(--ac);color:#fff;cursor:pointer}
+.row{display:flex;gap:8px;margin-top:6px}
+.row button{flex:1;padding:9px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-size:14px;cursor:pointer}
+</style>
+</head>
+<body>
+<main id="m">
+<h1>🧰 Che sito uso? (generale)</h1>
+<input id="q" type="search" placeholder="Es. “umanizzare un testo”, “trascrivere un video”…" autocomplete="off">
+<div class="chips" id="chips"></div>
+<div id="res"></div>
+<details><summary>＋ Aggiungi un sito</summary>
+<input id="n" placeholder="Nome">
+<input id="u" placeholder="Indirizzo (es. kahoot.it)" inputmode="url">
+<input id="ds" placeholder="A cosa serve">
+<select id="c"></select>
+<button class="p" id="add">Aggiungi</button>
+</details>
+<div class="row"><button id="man">✏️ Gestisci / rimuovi</button><button id="rst">↺ Ripristina elenco</button></div>
+</main>
+<script>
+const CATS=["✍️ Scrittura IA","🖼️ Immagini IA","🎨 Design","🎬 Video","🎭 Avatar IA","🎵 Audio e voce","📚 Studio","🗣️ Lingue","🎤 Trascrizione","📊 Presentazioni e mappe","📺 YouTube/SEO","🏗️ Creare app e siti","💡 Idee e ricerca","📝 Blog","🔍 Directory IA","🔒 Privacy","📱 QR Code","💼 CV e lavoro","🤖 Chatbot IA","📤 Condivisione file","📄 PDF e conversione","🌱 Altro","📖 Libri","🏛️ Musei e biblioteche","🛠️ Strumenti vari","🎓 Tesi e ricerca","🛡️ Plagio e citazioni","🗂️ Produttività"];
+const RAW=`undetectable.ai|undetectable.ai|Umanizza testi scritti con IA|0
+bypassgpt.ai|bypassgpt.ai/it|Umanizza testi scritti con IA|0
+TwainGPT|app.twaingpt.com/dashboard|Umanizza testo IA|0
+cleanpaste.site|cleanpaste.site/|Umanizza testo IA|0
+Aithor|aithor.com/it-it|Saggi e articoli con IA|0
+Asklea|www.asklea.ai/write-a-story-together|Scrivi una storia con IA|0
+STORM (Stanford)|storm.genie.stanford.edu/|Articoli di ricerca con l’IA di Stanford|0,25
+ViralSky|viralsky.ai/|Thread IA su contenuti virali|0
+Jasper|www.jasper.ai/|Scrittura per marketing e copywriting|0
+Copy.ai|www.copy.ai/|Testi brevi e contenuti social|0
+Nichesss|nichesss.com/|Trova nicchie e idee di contenuto|0,12
+GetPoppy|getpoppy.ai/|Scrive script partendo da idee|0
+Ryne.ai|ryne.ai/|Umanizzatore di testo e assistente per studenti|0,6
+Cleanup.pictures|cleanup.pictures/|Rimuovi oggetti dalle foto|1
+Adobe Firefly|www.adobe.com/it/products/firefly.html|Crea immagini e video con IA|1,3
+Seedream (ByteDance)|seed.bytedance.com/en/seedream4_0|Modifica immagini con IA|1
+Google Whisk|labs.google/fx/tools/whisk|Unisci fino a tre immagini|1
+Recraft|www.recraft.ai/|Crea loghi con IA|1,2
+Magnific|magnific.ai/|Migliora la qualità delle foto|1
+Freepik|it.freepik.com/|Immagini stock e risorse grafiche|1,2
+Ideogram|ideogram.ai/|Immagini IA con testo preciso|1
+Nano Banana|nanobanana.ai/|Generazione immagini IA|1
+GenTube|gentube.ai/|Contenuti visivi generati dall’IA|1
+Z-Image|z-image.ai/|Creazione rapida di immagini IA|1
+Midjourney|www.midjourney.com/|Il più famoso generatore di immagini artistiche|1
+Leonardo AI|leonardo.ai/|Immagini IA di alta qualità|1
+PicWish|picwish.com/|Modifica foto con IA|1
+PromptHero|prompthero.com/|Cerca prompt per immagini IA|1
+Canva|www.canva.com/|Graphic design semplice|2,9
+Figma|www.figma.com/|Design UI/UX collaborativo|2
+Designs AI|designs.ai/|Grafica con IA|2
+SkySnail|www.skysnail.ai/|Generatore di copertine IA|2
+SkySnail Stitch|stitch.skysnail.ai/|Workflow rapidi da design a codice|2,11
+Photoshop|www.adobe.com/it/products/photoshop.html|Editing professionale di immagini e video|2
+Picsart|picsart.com/|Editing fotografico creativo|2
+Krea.ai|www.krea.ai/|Crea loghi e immagini con IA|2,1
+Google Stitch|stitch.new/|Da design a codice con IA|2,11
+Photopea|photopea.com/|Modifica foto online (stile Photoshop)|2
+Pika|pika.art/|Crea video con IA|3
+InVideo|invideo.io/|Crea video con IA|3
+Runway|runwayml.com/|Le foto prendono vita con IA|3
+HeyGen|www.heygen.com/|Crea un clone IA di te stesso|3,4
+Higgsfield|higgsfield.ai/|Creare video con IA|3
+CapCut|www.capcut.com/|Editor video semplice|3
+Kaiber AI|kaiber.ai/|Video animati con IA|3
+Kling AI|klingai.com/|Video IA di alta qualità|3
+Edits (Meta)|www.instagram.com/edits/|Modifiche rapide a video e immagini|3
+Luma AI|lumalabs.ai/|Video iper-realistici con IA|3
+Sora|sora.com/|Generatore video di OpenAI|3
+Veo 3|deepmind.google/models/veo/|Generatore video di Google|3
+Pictory|pictory.ai/|Da testo a video|3
+Animoto|animoto.com/|Video in stile slideshow|3
+Vidnoz|it.vidnoz.com/|Video, avatar e doppiaggio con IA|3,4
+Synthesia|www.synthesia.io/|Video con presentatori IA|4,3
+Jogg AI|www.jogg.ai/|Clonazione vocale e doppiaggio|4,5
+Descript|www.descript.com/|Editing audio e video da testo|4,3,5
+Creatify|creatify.ai/|Video ads con IA|4,3
+ElevenLabs|elevenlabs.io/|Voci naturali da testo|5
+Revocalize|www.revocalize.ai/|Modifica la tua voce con IA|5
+Suno|suno.com/home|Crea canzoni con IA|5
+CD Baby|cdbaby.com/|Distribuzione musicale|5
+Wispr Flow|wisprflow.ai/|Scrivi testo con la tua voce|5,8
+Murf AI|murf.ai/|Voiceover IA per video|5
+MiniMax Audio|www.minimax.io/|Sintesi vocale di alta qualità|5
+Speechma|speechma.com/|Text-to-speech semplice|5
+Play.ht|play.ht/|Generazione vocale IA|5
+LuvVoice|luvvoice.com/|Voci IA naturali|5
+Udio|www.udio.com/|Canzoni con IA (alternativa a Suno)|5
+Adobe Podcast|podcast.adobe.com/|Migliora la qualità audio con IA|5
+RecCloud|reccloud.com/|Cambia voce con IA|5
+TurboLearn|www.turbolearn.ai/|Appunti e trascrizioni con IA|6,8
+YouLearn|www.youlearn.ai/|Riassunti e flashcard da YouTube/PDF|6
+RemNote|www.remnote.com/|Riassumi slide e ripassa|6,27
+Unriddle|www.unriddle.ai/|Rispondi a domande nei documenti|6
+Wisdolia|www.wisdolia.com/|Strumento di studio con IA|6
+Learn Your Way|learnyourway.withgoogle.com/|Libri/PDF in lezioni audio, mappe, quiz|6
+Elicit|elicit.com/|Ricerca accademica e analisi di paper|6,25
+Consensus|consensus.app/|Risposte basate su studi scientifici|6,25
+British Council|learnenglish.britishcouncil.org/|Impara l’inglese|7
+50 Languages|50languages.com/en|Impara una nuova lingua gratis|7
+Loecsen|www.loecsen.com/it|Corsi di lingua veloci e gratuiti|7
+Google Little Language Lessons|labs.google/lll/en|Impara le lingue con Google|7
+Notta|www.notta.ai/it|Trascrivi audio con IA|8
+You-TLDR|you-tldr.com/|Trascrivi video di YouTube|8
+Genially|genially.com/it/|Presentazioni interattive|9
+Gamma|gamma.app/it|Presentazioni con IA (PowerPoint)|9
+MyMap.ai|mymap.ai/|Crea mappe con IA|9
+Popplet|www.popplet.com/|Mappe mentali|9
+Beautiful.ai|www.beautiful.ai/|Presentazioni professionali con IA|9
+Tome|tome.app/|Storytelling visivo con IA|9
+Algor Education|www.algoreducation.com/it|Mappe concettuali con IA|9,6
+TubeBuddy|www.tubebuddy.com/|SEO e keyword per YouTube|10
+vidIQ|vidiq.com/|Aumenta le views con analytics YouTube|10
+SEO Studio Tools|seostudio.tools/it|Strumenti SEO gratuiti|10
+10Web|10web.io/|Crea siti web con IA|11
+Emergent|app.emergent.sh/landing/v1/|Crea app e siti con IA|11
+Verdent|www.verdent.ai/it|Crea app con IA|11
+Opal|opal.google/landing/|Crea mini app con IA|11
+Genie (DeepMind)|deepmind.google/models/genie/|Crea mondi interattivi con IA|11
+Relume|relume.io/|Web design con IA|11,2
+Google Trends|trends.google.com/|Monitoraggio delle tendenze di ricerca|12
+Answer Socrates|answersocrates.com/|Keyword basate su domande|12
+Pinterest|www.pinterest.com/|Ispirazione visiva|12
+Reddit|www.reddit.com/|Ricerca contenuti dalle community|12
+Stratup|stratup.ai/|Scoperta di startup e idee|12
+Blogger|www.blogger.com/about/|Crea un blog|13
+Linktree|linktr.ee/register/create/add-links|Raccogli i tuoi link in una pagina|13
+Toolify|www.toolify.ai/|Lista di tutte le IA: trova quella giusta per il lavoro|14
+Latent Box|latentbox.com/en|IA divise per categorie|14
+DigitalDefynd|digitaldefynd.com/|Risorse digitali|14
+Temp Mail|temp-mail.org/|Email temporanea|15
+Onlinesim|onlinesim.io/free_numbers/italy|Numeri di telefono temporanei|15
+uBlock Origin|chrome.google.com/webstore/detail/ublock-origin/cjpalhdlnbpafiamejdnhcphjbkeiagm?hl=it|Blocca la pubblicità|15
+SMS24|sms24.me/en|Numeri temporanei per ricevere SMS|15
+Yopmail|yopmail.com/it/|Email usa e getta|15
+Doitsquare|www.doitsquare.com/it|Genera QR Code|16
+Adobe Express QR|www.adobe.com/it/express/feature/image/qr-code-generator|Genera QR Code|16
+QRCode Monkey|www.qrcode-monkey.com/it/|Genera QR Code|16
+Kickresume|www.kickresume.com/dashboard/resumes/|Crea il CV|17
+HeyDrafter|www.heydrafter.com/|Strumento per il lavoro|17
+ChatGPT|chatgpt.com/|IA conversazionale per scrittura e idee|18
+Blackbox AI|www.blackbox.ai/|IA premium gratis|18
+Claude|claude.ai|Il migliore nella scrittura creativa|18
+Perplexity|perplexity.ai|IA per la ricerca|18,12
+You.com|you.com/home|Motore di ricerca IA con chat|18
+Gemini|gemini.google.com|IA multimodale di Google|18
+Grok|grok.com|Alternativa di Elon Musk a ChatGPT|18
+DeepSeek|www.deepseek.com/|Modello per il ragionamento|18
+Qwen|chat.qwen.ai/|Modello IA multilingua|18
+Mistral|mistral.ai/|IA europea, ottima per la privacy|18
+Meta AI|www.meta.ai/|IA in WhatsApp e Instagram|18
+NotebookLM|notebooklm.google.com|Carica corsi e crea podcast, quiz, mappe|18,6
+Arena AI|arena.ai/|Confronta modelli IA in tempo reale|18,14
+ToffeeShare|toffeeshare.com/|Condivisione file veloce|19
+WeTransfer|wetransfer.com/|Invia file di grandi dimensioni|19
+SwissTransfer|www.swisstransfer.com/it|Trasferimento file sicuro e gratuito|19
+PDFescape|www.pdfescape.com/|Modifica PDF online|20
+CloudConvert|cloudconvert.com/|Converti qualsiasi file in qualsiasi formato|20
+LightPDF|lightpdf.com/|Modifica e converti PDF|20
+123apps|123apps.com/it/|Strumenti per fare tutto (audio, video, PDF)|20
+Simegarden|www.simegarden.com/|Sito salvato nella sezione Altro|21
+Car Care Kiosk|www.carcarekiosk.com/|Riparazione auto con video di esperti|21
+iFixit|it.ifixit.com/|Aggiusta tutto quello che è rotto|21
+Workout Cool|www.workout.cool/en|Crea schede palestra|21
+Versus|versus.com/it|Confronta prodotti tecnologici|21
+ShoppyCode|shoppycode.com/|Gift card e buoni regalo scontati|21
+Globe Explorer|explorer.globe.engineer/|Motore di ricerca IA per esplorare argomenti|21,12
+GeoSpy|geospy.ai/|Individua la posizione di una foto con IA|21
+Jimpl|jimpl.com/|Visualizza i dati EXIF delle foto|21
+ChefGPT|www.chefgpt.xyz/it|Ricette e assistente di cucina con IA|21
+Google Voli|www.google.com/travel/flights?gl=IT&hl=it|Cerca e confronta voli aerei|21
+ManyBooks|manybooks.net/|eBook gratuiti di pubblico dominio|22
+Open Textbook Library|open.umn.edu/opentextbooks/|Manuali universitari gratuiti|22,25
+DOAB|www.doabooks.org/|Libri accademici ad accesso aperto|22,25
+Sobrief|sobrief.com/|Riassunti rapidi di libri|22
+Internet Archive|archive.org/|Leggi libri gratuitamente|22
+Open Library|openlibrary.org/|Leggi libri gratis|22
+Project Gutenberg|www.gutenberg.org/|Libri di pubblico dominio gratuiti|22
+Google Arts & Culture|artsandculture.google.com/|Tour virtuali nei musei del mondo|23
+Smithsonian Open Access|www.si.edu/openaccess|Milioni di immagini e opere libere|23
+Metropolitan Museum|www.metmuseum.org/art/collection|L’intera collezione del MET online|23
+Europeana|www.europeana.eu/|Opere e documenti delle istituzioni europee|23
+WorldCat|www.worldcat.org/|In quale biblioteca del mondo si trova un libro|23,22
+Internet Culturale|www.internetculturale.it/|Biblioteche e collezioni digitali italiane|23,22
+Supercook|www.supercook.com/#/menu|Ricette in base agli ingredienti che hai|24
+ClipRecipe|www.cliprecipe.com/|Estrai ricette dai video social|24
+NeaPay|neapay.com/|Strumenti per pagamenti e banking|24
+Jenni AI|jenni.ai/|IA per tutto il processo di scrittura della tesi|25
+Academia.edu|www.academia.edu/|Paper e articoli accademici|25
+ResearchRabbit|www.researchrabbit.ai/|Paper correlati e mappa della letteratura|25
+Researcher.Life Discovery|discovery.researcher.life/|Ricerca di paper e journal|25
+Scite|scite.ai/|Ricerca accademica con IA|25
+Mendeley|www.mendeley.com/|Citazioni e bibliografie automatiche|26
+NoPlagio|www.noplagio.it/|Verifica il plagio nei testi|26
+Litmaps|www.litmaps.com/|Mappe di citazioni per la ricerca|25
+Connected Papers|www.connectedpapers.com/|Mappa articoli scientifici correlati|25
+CORE|core.ac.uk/|Paper ad accesso aperto|25
+ResearchGate|www.researchgate.net/|Rete social per ricercatori|25
+DOAJ|doaj.org/|Riviste ad accesso aperto|25
+Google Scholar|scholar.google.com/|Articoli, libri e tesi|25
+OATD|oatd.org/|Tesi di dottorato ad accesso aperto|25
+Zotero|www.zotero.org/|Gestione citazioni e bibliografia|26
+Cite This For Me|www.citethisforme.com/|Genera citazioni automatiche|26
+Scribbr|www.scribbr.com/citation/generator/|Bibliografia da titolo, ISBN o URL|26
+Paperpal|paperpal.com/|Editing e controllo linguistico per paper|26,0
+Anara|anara.com/|Analisi di capitoli, saggi e dati|25
+Monica AI|monica.im/|Riscrittura per rendere il testo più fluido|0,26
+Humata|www.humata.ai/|Domande sui PDF caricati|6,20
+Audemic Scholar|www.audemic.io/|Ascolta articoli scientifici come podcast|25,6
+PlagScan|www.plagscan.com/|Controllo plagio per documenti accademici|26
+Quetext|www.quetext.com/|Controllo plagio gratis fino a 500 parole|26
+Small SEO Tools|smallseotools.com/plagiarism-checker/|Controllo plagio gratuito|26
+Duplichecker|www.duplichecker.com/|Plagio e contenuti duplicati|26
+Originality|originality.ai/|Rileva testo generato da IA|26
+Justdone|justdone.com/|Plagio e testo IA (circa 2$ per 7 giorni)|26
+Compilatio|www.compilatio.net/|Similitudini e contenuti IA|26
+QuillBot|quillbot.com/|Riscrive e parafrasa il testo|26,0
+Statista|www.statista.com/|Statistiche e dati di mercato|25
+Google Dataset Search|datasetsearch.research.google.com/|Motore di ricerca per dataset|25
+Pop AI|www.popai.pro/|Presentazioni con supporto IA|9
+Microsoft Designer|designer.microsoft.com/|Grafica per slide e presentazioni|9,2
+Notion|www.notion.so/|Calendario esami e dispense|27
+XMind|xmind.app/|Mappe mentali per strutturare le idee|9,27
+GoodNotes|www.goodnotes.com/|Appunti su iPad|27
+Overleaf|www.overleaf.com/|LaTeX con modelli professionali|27,25`;
+const SYN={immag:"immagini foto",foto:"immagini",logo:"loghi",video:"video",voce:"voce audio",canz:"musica audio",music:"audio canzoni",trasc:"trascrizione",riass:"riassunti",tesi:"tesi ricerca",plag:"plagio",citaz:"citazioni bibliografia",bibli:"bibliografia",conve:"converti pdf",curri:"cv",libri:"libri ebook",museo:"musei arte",ricet:"ricette",tradu:"lingue",ingle:"inglese lingue",slide:"presentazioni",prese:"presentazioni slide",mappa:"mappe concettuali mentali",scriv:"scrittura testo",scrit:"scrittura testo",umani:"umanizza testo",email:"email temporanea",anoni:"privacy",invia:"condivisione file",manda:"condivisione file",studi:"studio riassunti",ripas:"flashcard studio",artic:"paper ricerca",paper:"ricerca accademica",biblio:"libri biblioteche",sito:"siti app",app:"creare app",chat:"chatbot",lavor:"cv lavoro",grafi:"design immagini",disegn:"design immagini",film:"video",doppi:"voce video",podca:"audio voce",sbobi:"trascrizione",gratu:"gratis"};
+const STOP=new Set("di il lo la le i gli un una uno per che con e in da mi su del dei delle devo voglio vorrei fare fai creare crea cerca trova serve come ho da al alla anche sito siti app usare uso".split(" "));
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const $=id=>document.getElementById(id);
+let custom=[],removed=[],manage=false,catF=null;
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+custom=ld("sg_custom",[]);removed=ld("sg_removed",[]);
+const base=RAW.split("\n").map(l=>{const p=l.split("|");return{n:p[0],u:p[1],d:p[2],c:p[3].split(",").map(Number)}});
+const all=()=>base.filter(s=>!removed.includes(s.n)).concat(custom);
+function hay(s){return norm(s.n+" "+s.d+" "+s.c.map(i=>CATS[i]).join(" "))}
+function search(){
+  const q=norm($("q").value);
+  let list=all();
+  if(catF!==null)list=list.filter(s=>s.c.includes(catF));
+  const toks=q.split(/[^a-z0-9+]+/).filter(t=>t.length>1&&!STOP.has(t)).map(t=>t.slice(0,5));
+  if(toks.length){
+    list=list.map(s=>{const h=hay(s),nm=norm(s.n);let sc=0;
+      toks.forEach(t=>{if(nm.includes(t))sc+=3;else if(h.includes(t))sc+=2;
+        (SYN[t]||"").split(" ").filter(Boolean).forEach(x=>{if(h.includes(x.slice(0,5)))sc+=.7})});
+      return{s,sc}}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).map(x=>x.s);
+  }else list=list.slice().sort((a,b)=>a.n.localeCompare(b.n));
+  render(list,toks.length>0);
+}
+function render(list,searching){
+  const r=$("res");r.innerHTML="";
+  if(!list.length){r.innerHTML='<p class="mu">Nessun sito trovato. Prova con altre parole o aggiungine uno.</p>';return}
+  if(searching)list=list.slice(0,12);
+  list.forEach(s=>{
+    const c=document.createElement("div");c.className="card";
+    const b=document.createElement("div");b.className="b";
+    const a=document.createElement("a");a.textContent=s.n;a.target="_blank";a.rel="noopener";
+    a.href=/^https?:/.test(s.u)?s.u:"https://"+s.u;
+    const d=document.createElement("div");d.className="d";d.textContent=s.d;
+    b.append(a,d);
+    s.c.forEach(i=>{const t=document.createElement("span");t.className="t";t.textContent=CATS[i].replace(/^\S+\s/,"");b.append(t)});
+    const x=document.createElement("button");x.className="x";x.textContent="✕";x.setAttribute("aria-label","Rimuovi");
+    x.onclick=()=>{if(custom.includes(s)){custom=custom.filter(v=>v!==s);sv("sg_custom",custom)}else{removed.push(s.n);sv("sg_removed",removed)}search()};
+    c.append(b,x);r.append(c);
+  });
+}
+function chips(){
+  const w=$("chips");w.innerHTML="";
+  const mk=(t,i)=>{const b=document.createElement("button");b.className="chip"+(catF===i?" on":"");b.textContent=t;b.onclick=()=>{catF=catF===i?null:i;chips();search()};w.append(b)};
+  CATS.forEach((c,i)=>mk(c,i));
+}
+$("c").innerHTML=CATS.map((c,i)=>`<option value="${i}">${c}</option>`).join("");
+$("q").oninput=search;
+$("add").onclick=()=>{
+  const n=$("n").value.trim(),u=$("u").value.trim();
+  if(!n||!u){alert;return}
+  custom.push({n,u,d:$("ds").value.trim()||"Sito aggiunto da me",c:[+$("c").value]});
+  sv("sg_custom",custom);["n","u","ds"].forEach(i=>$(i).value="");search();
+};
+$("man").onclick=()=>{manage=!manage;$("m").classList.toggle("man",manage);$("man").textContent=manage?"✓ Fatto":"✏️ Gestisci / rimuovi"};
+$("rst").onclick=()=>{removed=[];sv("sg_removed",removed);search()};
+chips();search();
+</script>
+</body>
+</html>
